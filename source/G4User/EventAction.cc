@@ -57,10 +57,8 @@ void EventAction::BeginOfEventAction(const G4Event*)
 {
     ////////////////////////////////////////////////////////////////////
     ////    Flushing all the arrays
-    memset(CLOVER_energy, 0, sizeof(CLOVER_energy));
-    memset(BGO_energy, 0, sizeof(CLOVER_energy));
-    memset(OCLLABR_energy, 0, sizeof(CLOVER_energy));
-    memset(FTALABR_energy, 0, sizeof(CLOVER_energy));
+    memset(OCLLABR_energy, 0, sizeof(OCLLABR_energy));
+    memset(FTALABR_energy, 0, sizeof(OCLLABR_energy));
 
     primary_ended = false;
     initial_hit = 0;
@@ -86,10 +84,6 @@ void EventAction::EndOfEventAction(const G4Event *evt)
 
     //Fill ntuple here
     G4int idx = 0;
-    for ( auto &clover : CLOVER_energy)
-        analysisManager->FillNtupleDColumn(idx++, clover);
-    for ( auto &bgo : BGO_energy )
-        analysisManager->FillNtupleDColumn(idx++, bgo);
     for ( auto &labr : OCLLABR_energy) {
         analysisManager->FillNtupleDColumn(idx++, labr);
     }

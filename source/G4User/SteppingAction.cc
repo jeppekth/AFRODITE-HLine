@@ -77,11 +77,8 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep)
         std::cout << std::endl;
     }*/
 
-    if ( strcmp(volumeName, "CLOVER_HPGeCrystal") == 0 ){
-        fEventAction->CLOVER_energy[volume->GetCopyNo()] +=aStep->GetTotalEnergyDeposit()/keV;
-    } else if ( strcmp(volumeName, "CLOVER_Shield_BGOCrystal") == 0 ){
-        fEventAction->BGO_energy[volume->GetCopyNo()/16] += aStep->GetTotalEnergyDeposit()/keV;
-    } else if ( strcmp(volumeName, "OCL_Crystal") == 0 ){
+
+    if ( strcmp(volumeName, "OCL_Crystal") == 0 ){
         fEventAction->OCLLABR_energy[volume->GetCopyNo()] += aStep->GetTotalEnergyDeposit()/keV;
         /*if ( ( aStep->GetTrack()->GetTrackStatus() == fStopAndKill && aStep->GetTrack()->GetParentID() == 0 )
              //|| ( aStep->IsLastStepInVolume() && aStep->GetTrack()->GetParentID() == 0)

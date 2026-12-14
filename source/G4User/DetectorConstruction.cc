@@ -80,7 +80,7 @@
 
 // Generated at build time by bin2cpp (see cmake/EmbedBinary.cmake) from the
 // corresponding .ply files under Mesh-Models/.
-#include "TargetChamber.mesh.hh"
+//#include "TargetChamber.mesh.hh"
 #include "DetectorFrame.mesh.hh"
 
 #include <cmath>
@@ -108,44 +108,7 @@ DetectorConstruction::~DetectorConstruction()
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 
 G4VPhysicalVolume* DetectorConstruction::Construct()
-{
-    
-    //////////////////////////////////////////////////////////
-    ////                                                  ////
-    ////            DETECTOR ARRAY POSITIONING            ////
-    ////                                                  ////
-    //////////////////////////////////////////////////////////
-
-    /////////////////////////////////
-    ////    S2 Silicon SETUP      ///
-    /////////////////////////////////
-
-
-    S2_Silicon_AllPresent_Override = false;
-    S2_Silicon_AllAbsent_Override = false;
-
-    S2_Silicon_Presence[0] = true;
-    S2_Silicon_Thickness[0] = 330*um;
-    S2_Silicon_Distance[0] = 22.5*mm;
-    S2_Silicon_phi[0] = 0;
-    S2_Silicon_theta[0] = 0;
-
-    S2_Silicon_Presence[1] = true;
-    S2_Silicon_Thickness[1] = 1090*um;
-    S2_Silicon_Distance[1] = 25.5*mm;
-    S2_Silicon_phi[1] = 0;
-    S2_Silicon_theta[1] = 0;
-
-    for (G4int i=0; i<numberOfSi; i++)
-    {
-        S2_Silicon_rotm[i].rotateY(S2_Silicon_theta[i]);
-        S2_Silicon_rotm[i].rotateZ(S2_Silicon_phi[i]);
-
-        if(S2_Silicon_AllPresent_Override) S2_Silicon_Presence[i] = true;
-        if(S2_Silicon_AllAbsent_Override) S2_Silicon_Presence[i] = false;
-        if(S2_Silicon_AllPresent_Override && S2_Silicon_AllAbsent_Override) S2_Silicon_Presence[i] = false;
-    }
-    
+{    
     // Define volumes
     return DefineVolumes();
 }
@@ -173,7 +136,7 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
     // that actually occupy a frame slot.
 
     G4ThreeVector offset_MathisTC = G4ThreeVector(0*cm, 0*cm, 0*cm);
-    MeshReader targetChamber({TargetChamber_data, TargetChamber_size}, "TargetChamber", offset_MathisTC);
+    //MeshReader targetChamber({TargetChamber_data, TargetChamber_size}, "TargetChamber", offset_MathisTC);
     MeshReader frameMesh({DetectorFrame_data, DetectorFrame_size}, "DetectorFrame", offset_MathisTC);
     
     
@@ -196,23 +159,6 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
                                    false,                    //no boolean operation
                                    0);                       //copy number
 
-    //////////////////////////////////////////////////////////
-    //              Concrete walls                          //
-    //////////////////////////////////////////////////////////
-
-    G4Box *solidConcrete = new G4Box("Concrete_box", (5*m + 50*cm)/2, 200*cm/2., (5*m + 50*cm)/2);
-    G4LogicalVolume*
-    LogicConcrete = new G4LogicalVolume(solidConcrete,                //its solid
-                                        G4_concrete_Material,      //its material
-                                        "Concrete");                  //its name
-
-    new G4PVPlacement(0, G4ThreeVector(),
-                                     LogicConcrete,
-                                     "ConcretePhysical",
-                                     LogicWorld,
-                                     false,
-                                     0,
-                                     fCheckOverlaps);
 
     //////////////////////////////////////////////////////////
     //          Vaccum inside the concrete (air actually)
@@ -220,36 +166,7 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
 
     G4Box* air_solid = new G4Box("Air", (5*m)/2, 150*cm/2., (5*m)/2);
     G4LogicalVolume* LogicVacuumChamber = new G4LogicalVolume(air_solid, G4_Air_Material,"VacuumChamber");
-    PhysiVacuumChamber =
-            new G4PVPlacement(0, G4ThreeVector(), LogicVacuumChamber,
-                              "VaccumChamber",LogicConcrete, false, 0, fCheckOverlaps);
 
-    //////////////////////////////////////////////////////////
-    //              Scattering Chamber
-    //////////////////////////////////////////////////////////
-
-    if(fFrame.place_chamber)
-    {
-        G4VSolid * SolidMathisTC = targetChamber.GetSolid();
-        
-        G4LogicalVolume* LogicMathisTC = new G4LogicalVolume(SolidMathisTC, G4_Al_Material, "BACTAR", 0, 0, 0);
-        G4RotationMatrix *rot = new G4RotationMatrix();
-        rot->rotateY(180*deg);
-        new G4PVPlacement(rot,               // no rotation
-                          G4ThreeVector(), // at (x,y,z)
-                          LogicMathisTC,       // its logical volume
-                          "BACTAR",       // its name
-                          LogicVacuumChamber,         // its mother  volume
-                          false,           // no boolean operations
-                          0,               // copy number
-                          fCheckOverlaps); // checking overlaps
-        
-        
-        //  Visualisation
-        G4VisAttributes* AFRODITE_MathisTC_VisAtt = new G4VisAttributes(G4Colour(0.8,0.8,0.8));
-        AFRODITE_MathisTC_VisAtt->SetForceSolid(true);
-        LogicMathisTC->SetVisAttributes(AFRODITE_MathisTC_VisAtt);
-    }
 
     //////////////////////////////////////////////////////////
     //              Detector frame
@@ -279,52 +196,6 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
     }
     
     
-    //////////////////////////////////////////////////////////
-    //                      TARGET
-    //////////////////////////////////////////////////////////
-    
-    G4ThreeVector positionTarget = G4ThreeVector(0,0,0);
-    
-    G4Box* SolidTarget = new G4Box("Target", (20./2)*mm, (20./2)*mm, (2.42/2)*um);
-    
-    G4LogicalVolume* LogicTarget = new G4LogicalVolume(SolidTarget, G4_LITHIUM_CARBONATE_Material,"Target",0,0,0);
-    
-    if(fFrame.place_target)
-    {
-        new G4PVPlacement(0,               // no rotation
-                          positionTarget, // at (x,y,z)
-                          LogicTarget,       // its logical volume
-                          "Target",       // its name
-                          LogicVacuumChamber,         // its mother  volume
-                          false,           // no boolean operations
-                          0,               // copy number
-                          fCheckOverlaps); // checking overlaps
-    }
-
-    //////////////////////////////////////////////////////////
-    //                      S2 detectors
-    //////////////////////////////////////////////////////////
-
-
-   for (int i = 0 ; i < numberOfSi ; ++i){
-
-       if ( !S2_Silicon_Presence[i] )
-           continue;
-
-        S2Factory s2factory(S2_Silicon_Thickness[i]);
-        auto *assembly = s2factory.GetAssembly(0, fCheckOverlaps);
-
-       S2_Silicon_position[i] = S2_Silicon_Distance[i]
-                            *G4ThreeVector( sin(S2_Silicon_theta[i]) * cos(S2_Silicon_phi[i]),
-                                            sin(S2_Silicon_theta[i]) * sin(S2_Silicon_phi[i]),
-                                            cos(S2_Silicon_theta[i]));
-
-       S2_Silicon_transform[i] = G4Transform3D(S2_Silicon_rotm[i],S2_Silicon_position[i]);
-
-        assembly->MakeImprint(LogicVacuumChamber, S2_Silicon_transform[i], i);
-
-    }
-    
     ////////////////////////////////////////////////////
     //               FRAME SLOT DETECTORS             //
     ////////////////////////////////////////////////////
@@ -334,8 +205,6 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
     // from the runtime configuration (see DetectorSetupMessenger). Factories are
     // built lazily, only for the detector types that are actually used.
 
-    std::unique_ptr<CloverFactory> cloverWithShield;
-    std::unique_ptr<CloverFactory> cloverNoShield;
     std::unique_ptr<OCLLaBr3>      oclFactory;
     std::unique_ptr<FTALaBr3>      ftaFactory;
 
@@ -353,22 +222,9 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
 
         G4RotationMatrix rotm;
         G4AssemblyVolume *assembly = nullptr;
-        bool is_clover = false;
 
         switch ( slot.type )
         {
-            case Detector::Type::clover:
-            {
-                rotm.rotateX(180.*deg);
-                rotm.rotateY(slot.theta);
-                rotm.rotateZ(slot.phi);
-                auto &factory = slot.shield ? cloverWithShield : cloverNoShield;
-                if ( !factory )
-                    factory = std::make_unique<CloverFactory>(true, slot.shield);
-                assembly = factory->GetAssembly(copy_no, fCheckOverlaps);
-                is_clover = true;
-                break;
-            }
             case Detector::Type::ocl_labr:
             {
                 rotm.rotateY(slot.theta);
@@ -398,41 +254,16 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
                 return;
         }
 
-        if ( is_clover )
-        {
-            G4Transform3D transform(rotm, position);
-            assembly->MakeImprint(LogicVacuumChamber, transform, copy_no);
-
-            // The assembly machinery creates the physical volumes for us; relabel
-            // the BGO shield crystals so the readout can identify them, and check
-            // for overlaps here since we do not check during construction.
+   
+        assembly->MakeImprint(LogicVacuumChamber, position, &rotm, copy_no);
+        if ( fCheckOverlaps ){
             auto nVolumes = assembly->TotalImprintedVolumes();
-            int bgo_copy = 0;
             for ( auto vol = assembly->GetVolumesIterator() ;
-                  vol < assembly->GetVolumesIterator() + nVolumes ; ++vol){
-                if ( fCheckOverlaps )
-                    (*vol)->CheckOverlaps();
-#if G4VERSION_NUMBER >= 1100
-                if ( G4StrUtil::contains((*vol)->GetName(), "LogicCLOVERShieldBGOCrystal") ) {
-#else
-                if ( G4StrUtil::contains((*vol)->GetName(), "LogicCLOVERShieldBGOCrystal") ) {
-#endif // G4VERSION_NUMBER < 1100
-                    (*vol)->SetCopyNo(copy_no * numberOf_BGO_Crystals + bgo_copy++);
-                    (*vol)->SetName("CLOVER_Shield_BGOCrystal");
-                }
+                    vol < assembly->GetVolumesIterator() + nVolumes ; ++vol){
+                (*vol)->CheckOverlaps();
             }
         }
-        else
-        {
-            assembly->MakeImprint(LogicVacuumChamber, position, &rotm, copy_no);
-            if ( fCheckOverlaps ){
-                auto nVolumes = assembly->TotalImprintedVolumes();
-                for ( auto vol = assembly->GetVolumesIterator() ;
-                      vol < assembly->GetVolumesIterator() + nVolumes ; ++vol){
-                    (*vol)->CheckOverlaps();
-                }
-            }
-        }
+        
     };
 
     for ( int i = 0 ; i < DetectorFrame::num_large ; ++i )
@@ -448,11 +279,7 @@ G4VPhysicalVolume* DetectorConstruction::DefineVolumes()
     G4VisAttributes* World_VisAtt= new G4VisAttributes(G4Colour(0., 0., 0.));
     World_VisAtt->SetVisibility(true);
     LogicWorld->SetVisAttributes(World_VisAtt);
-    
-    G4VisAttributes* Target_VisAtt= new G4VisAttributes(G4Colour(1.0, 1.0, 1.0));
-    LogicTarget->SetVisAttributes(Target_VisAtt);
-    
-    
+      
     ////////////////////////////
     //  Vacuum Chamber
     

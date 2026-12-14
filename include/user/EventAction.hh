@@ -61,14 +61,9 @@ protected:
     bool primary_ended;
     int initial_hit;
 
-    G4double CLOVER_energy[numberOf_CLOVER*numberOf_CLOVER_Crystals];
-    G4double BGO_energy[numberOf_CLOVER];
-
     G4double OCLLABR_energy[numberOf_OCLLaBr3];
     G4double FTALABR_energy[numberOf_FTALaBr3];
 
-    G4double DeltaE_ring_energy[numberOf_SiRings];
-    G4double DeltaE_sector_energy[numberOf_SiSectors];
 #if ANALYZE_SI_DETECTORS
     G4double E_ring_energy[numberOf_SiRings];
     G4double E_sector_energy[numberOf_SiSectors];
